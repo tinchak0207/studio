@@ -33,11 +33,11 @@ const prompt = ai.definePrompt({
   name: 'analyzeHandwritingPrompt',
   input: {schema: AnalyzeHandwritingInputSchema},
   output: {schema: AnalyzeHandwritingOutputSchema},
-  prompt: `Analyze the handwriting in the following image of a Chinese character and provide a personalized interpretation of the writer's character traits.
+  prompt: `Analyze the handwriting in the following image of a Chinese character and provide a personalized interpretation of the writer's character traits in Chinese.
 
 Image: {{media url=chineseCharacterDataUri}}
 
-Consider aspects such as stroke precision, pressure, slant, and overall style to infer personality characteristics. Focus on traits commonly associated with handwriting analysis, such as conscientiousness, creativity, emotional expressiveness, and attention to detail. Provide a detailed explanation of how specific elements of the handwriting contribute to the identified character traits.
+Consider aspects such as stroke precision, pressure, slant, and overall style to infer personality characteristics. Focus on traits commonly associated with handwriting analysis, such as conscientiousness, creativity, emotional expressiveness, and attention to detail. Provide a detailed explanation in Chinese of how specific elements of the handwriting contribute to the identified character traits.
 `,
 });
 
