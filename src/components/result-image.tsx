@@ -37,7 +37,7 @@ const ResultImage = forwardRef<HTMLDivElement, ResultImageProps>(({ imageDataUrl
             </div>
 
             <div className="mt-auto pt-8 text-center text-muted-foreground text-2xl">
-                <p>在 chiwrite.com 上分析您的筆跡</p>
+                <p>在 bit.ly/HandwritingAnalysis 上分析您的筆跡</p>
             </div>
         </div>
     </div>

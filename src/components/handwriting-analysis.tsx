@@ -6,13 +6,22 @@ import { analyzeHandwriting } from '@/ai/flows/analyze-handwriting';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Loader2, Sparkles, Save, Share2 } from 'lucide-react';
+import { Loader2, Sparkles, Share2, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import HandwritingCanvas, { type CanvasHandle } from './handwriting-canvas';
 import type { Analysis } from '@/lib/types';
 import { toPng } from 'html-to-image';
 import ResultImage from './result-image';
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+} from '@/components/ui/alert-dialog';
 
 const analysisSteps = [
   { progress: 15, message: 'Gemini 2.0 正在初始化分析引擎...' },
@@ -35,6 +44,9 @@ export default function HandwritingAnalysis() {
   const [isCanvasDirty, setIsCanvasDirty] = useState(false);
   const [progress, setProgress] = useState(0);
   const [progressMessage, setProgressMessage] = useState('');
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [shareableImageDataUrl, setShareableImageDataUrl] = useState<string>('');
+
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -44,7 +56,7 @@ export default function HandwritingAnalysis() {
         setProgressMessage(currentStep.message);
       }
       timer = setTimeout(() => {
-        setProgress(prev => Math.min(prev + 1, 100)); 
+        setProgress(prev => Math.min(prev + 1, 100));
       }, 70); // 70ms * 100 steps = 7 seconds
     }
     return () => clearTimeout(timer);
@@ -61,7 +73,7 @@ export default function HandwritingAnalysis() {
       });
       return;
     }
-    
+
     setAnalysisResult(null);
     setProgress(0);
     setProgressMessage('');
@@ -71,10 +83,10 @@ export default function HandwritingAnalysis() {
     startTransition(async () => {
       try {
         const resultPromise = analyzeHandwriting({ chineseCharacterDataUri });
-        
+
         // Let the fake progress run for its full duration for a better feel
         await new Promise(resolve => setTimeout(resolve, 7000));
-        
+
         const result = await resultPromise;
 
         if (result.characterTraits) {
@@ -95,9 +107,27 @@ export default function HandwritingAnalysis() {
     });
   };
 
-  const saveAnalysis = () => {
-    if (!analysisResult || !lastAnalysisImage) return;
+  const generateShareFile = async (): Promise<File> => {
+    if (!resultImageRef.current) {
+      throw new Error("Result image ref is not available");
+    }
+    const dataUrl = await toPng(resultImageRef.current, {
+      cacheBust: true,
+      pixelRatio: 2,
+      fetchRequest: (input: RequestInfo | URL, init?: RequestInit | undefined) => {
+        return fetch(input, { ...init, cache: 'force-cache' });
+      }
+    });
+    setShareableImageDataUrl(dataUrl);
+    const blob = await (await fetch(dataUrl)).blob();
+    return new File([blob], '字跡洞察.png', { type: blob.type });
+  }
+
+  const handleSaveAndShare = async () => {
+    if (!analysisResult || !lastAnalysisImage || !resultImageRef.current) return;
     
+    setIsSharing(true);
+    // 1. Save the analysis
     const newAnalysis: Analysis = {
       id: new Date().toISOString(),
       imageDataUrl: lastAnalysisImage,
@@ -105,150 +135,162 @@ export default function HandwritingAnalysis() {
       timestamp: Date.now(),
     };
     setSavedAnalyses([newAnalysis, ...savedAnalyses]);
-    toast({
-      title: '分析已儲存',
-      description: '您的筆跡分析已儲存。',
-    });
-  };
-
-  const generateShareFile = async (): Promise<File> => {
-    if (!resultImageRef.current) {
-      throw new Error("Result image ref is not available");
-    }
-    const dataUrl = await toPng(resultImageRef.current, { 
-      cacheBust: true, 
-      pixelRatio: 2,
-      fetchRequest: (input: RequestInfo | URL, init?: RequestInit | undefined) => {
-        return fetch(input, { ...init, cache: 'force-cache'});
-      }
-    });
-    const blob = await (await fetch(dataUrl)).blob();
-    return new File([blob], '字跡洞察.png', { type: blob.type });
-  }
-
-  const handleShare = async () => {
-    if (!resultImageRef.current) return;
     
-    setIsSharing(true);
+    // 2. Generate the image for sharing
     try {
-      const shareData = {
-        title: '我的字跡洞察',
-        text: '看看AI對我寫的字的性格分析！ #字跡洞察',
-        files: [await generateShareFile()],
-      };
+        await generateShareFile();
+        // 3. Open the share modal
+        setIsShareModalOpen(true);
+    } catch (error) {
+        console.error('生成分享圖片失敗:', error);
+        toast({
+            title: '操作失敗',
+            description: '無法生成分享圖片，請重試。',
+            variant: 'destructive',
+        });
+    } finally {
+        setIsSharing(false);
+    }
+  };
+  
+  const handleActualShare = async () => {
+     try {
+        const blob = await(await fetch(shareableImageDataUrl)).blob();
+        const file = new File([blob], '字跡洞察.png', { type: blob.type });
 
-      if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
-        await navigator.share(shareData);
-      } else {
-        // Fallback for browsers that don't support sharing or can't share the file
-        const file = shareData.files[0];
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+                title: '我的字跡洞察',
+                text: '看看AI對我寫的字的性格分析！ #字跡洞察',
+                files: [file],
+            });
+        } else {
+           throw new Error('Web Share API not supported or file cannot be shared.');
+        }
+    } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') {
+            return;
+        }
+        console.warn('Web Share API 失敗，退回至下載:', error);
+        // Fallback to download if sharing fails or is not supported
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(file);
+        a.href = shareableImageDataUrl;
         a.download = '字跡洞察.png';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(a.href);
         toast({
-          title: '圖片已下載',
-          description: '您的瀏覽器不支持直接分享，圖片已為您下載，快去分享吧！',
+            title: '圖片已下載',
+            description: '您的瀏覽器不支持直接分享，圖片已為您下載，快去分享吧！',
         });
-      }
-    } catch (error) {
-      // Don't show error if user cancels the share dialog
-      if (error instanceof DOMException && error.name === 'AbortError') {
-        return;
-      }
-      console.error('分享失敗:', error);
-      toast({
-        title: '分享失敗',
-        description: '無法生成或分享圖片，請重試。',
-        variant: 'destructive',
-      });
-    } finally {
-      setIsSharing(false);
     }
-  };
+  }
+
 
   const cardBaseClasses = "bg-card shadow-sm";
 
   return (
-    <div className="w-full max-w-lg space-y-4">
-      {/* Hidden component for generating share image */}
-      {analysisResult && lastAnalysisImage && (
-        <div className="fixed -z-10 -top-[9999px] -left-[9999px]">
-          <ResultImage ref={resultImageRef} imageDataUrl={lastAnalysisImage} traits={analysisResult} />
-        </div>
-      )}
+    <>
+      <div className="w-full max-w-lg space-y-4">
+        {/* Hidden component for generating share image */}
+        {analysisResult && lastAnalysisImage && (
+          <div className="fixed -z-10 -top-[9999px] -left-[9999px]">
+            <ResultImage ref={resultImageRef} imageDataUrl={lastAnalysisImage} traits={analysisResult} />
+          </div>
+        )}
 
-      <HandwritingCanvas ref={canvasRef} onDrawStateChange={setIsCanvasDirty} />
+        <HandwritingCanvas ref={canvasRef} onDrawStateChange={setIsCanvasDirty} />
 
-      <div className="px-4">
-        <Button onClick={handleAnalysis} disabled={isPending || !isCanvasDirty} size="lg" className="w-full text-lg rounded-lg">
-          {isPending ? (
-            <>
-              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-              分析中...
-            </>
-          ) : (
-            <>
-              <Sparkles className="mr-2 h-5 w-5" />
-              分析筆跡
-            </>
-          )}
-        </Button>
-      </div>
-      
-      {isPending && (
-         <Card className={`${cardBaseClasses} w-full`}>
-            <CardHeader>
-              <CardTitle className="text-lg font-semibold text-foreground">Gemini 2.0 正在分析</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3 text-center">
-               <Progress value={progress} className="w-full" />
-               <p className="text-sm text-muted-foreground h-5">{progressMessage}</p>
-            </CardContent>
-          </Card>
-      )}
-
-      {analysisResult && !isPending && (
-        <Card className={`${cardBaseClasses} w-full animate-in fade-in-50 duration-500`}>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="text-xl font-semibold text-foreground">
-                你的字跡洞察
-              </CardTitle>
-              <CardDescription className="text-muted-foreground">
-                AI 驅動的性格解讀
-              </CardDescription>
-            </div>
-            <div className="flex items-center gap-1">
-              <Button onClick={saveAnalysis} variant="ghost" size="icon" className="text-primary hover:bg-primary/10 rounded-full">
-                <Save className="h-5 w-5" />
-                <span className="sr-only">儲存分析</span>
-              </Button>
-              <Button onClick={handleShare} disabled={isSharing} variant="ghost" size="icon" className="text-primary hover:bg-primary/10 rounded-full">
-                {isSharing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Share2 className="h-5 w-5" />}
-                <span className="sr-only">分享</span>
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {lastAnalysisImage && (
-              <div className="relative aspect-square w-full max-w-[200px] mx-auto mb-4 overflow-hidden rounded-lg bg-gray-100 border">
-                <Image
-                  src={lastAnalysisImage}
-                  alt="您分析過的筆跡"
-                  fill
-                  className="object-contain p-2"
-                  data-ai-hint="handwriting character"
-                />
-              </div>
+        <div className="px-4">
+          <Button onClick={handleAnalysis} disabled={isPending || !isCanvasDirty} size="lg" className="w-full text-lg rounded-lg">
+            {isPending ? (
+              <>
+                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                分析中...
+              </>
+            ) : (
+              <>
+                <Sparkles className="mr-2 h-5 w-5" />
+                分析筆跡
+              </>
             )}
-            <p className="font-body text-base leading-relaxed whitespace-pre-wrap text-foreground/90" style={{ fontFamily: "'Noto Serif TC', serif" }}>{analysisResult}</p>
-          </CardContent>
-        </Card>
-      )}
-    </div>
+          </Button>
+        </div>
+        
+        {isPending && (
+          <Card className={`${cardBaseClasses} w-full`}>
+              <CardHeader>
+                <CardTitle className="text-lg font-semibold text-foreground">Gemini 2.0 正在分析</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 text-center">
+                <Progress value={progress} className="w-full" />
+                <p className="text-sm text-muted-foreground h-5">{progressMessage}</p>
+              </CardContent>
+            </Card>
+        )}
+
+        {analysisResult && !isPending && (
+          <Card className={`${cardBaseClasses} w-full animate-in fade-in-50 duration-500`}>
+            <CardHeader>
+                <CardTitle className="text-xl font-semibold text-foreground">
+                  你的字跡洞察
+                </CardTitle>
+                <CardDescription className="text-muted-foreground">
+                  AI 驅動的性格解讀
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {lastAnalysisImage && (
+                <div className="relative aspect-square w-full max-w-[200px] mx-auto mb-4 overflow-hidden rounded-lg bg-gray-100 border">
+                  <Image
+                    src={lastAnalysisImage}
+                    alt="您分析過的筆跡"
+                    fill
+                    className="object-contain p-2"
+                    data-ai-hint="handwriting character"
+                  />
+                </div>
+              )}
+              <p className="font-body text-base leading-relaxed whitespace-pre-wrap text-foreground/90" style={{ fontFamily: "'Noto Serif TC', serif" }}>{analysisResult}</p>
+            </CardContent>
+             <CardFooter>
+                 <Button onClick={handleSaveAndShare} disabled={isSharing} className="w-full rounded-lg text-base">
+                    {isSharing ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Share2 className="mr-2 h-5 w-5" />}
+                    儲存並分享
+                </Button>
+            </CardFooter>
+          </Card>
+        )}
+      </div>
+
+      <AlertDialog open={isShareModalOpen} onOpenChange={setIsShareModalOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+            <AlertDialogTitle>分享你的字跡洞察</AlertDialogTitle>
+            <AlertDialogDescription>
+                您的卡片已經儲存好了，轉發圖片邀請朋友來分析字跡。
+            </AlertDialogDescription>
+            </AlertDialogHeader>
+            {shareableImageDataUrl && (
+                 <div className="relative aspect-square w-full mx-auto my-4 overflow-hidden rounded-lg bg-gray-100 border">
+                    <Image
+                    src={shareableImageDataUrl}
+                    alt="您的筆跡分析分享圖"
+                    fill
+                    className="object-contain"
+                    />
+                </div>
+            )}
+            <AlertDialogFooter className='sm:justify-between items-center gap-2'>
+                <AlertDialogCancel className='w-full mt-0'>取消</AlertDialogCancel>
+                <Button onClick={handleActualShare} className="w-full">
+                    <Share2 className="mr-2 h-4 w-4" />
+                    立即分享
+                </Button>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

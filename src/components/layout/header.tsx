@@ -13,9 +13,9 @@ export default function Header() {
       </h1>
       <Sheet>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="text-primary rounded-full">
-            <BookMarked className="h-5 w-5" />
-            <span className="sr-only">查看已儲存的分析</span>
+          <Button variant="secondary" className="rounded-full">
+            <BookMarked className="h-5 w-5 md:mr-2" />
+            <span className="hidden md:inline">已儲存的分析</span>
           </Button>
         </SheetTrigger>
         <SheetContent className="bg-background/95 backdrop-blur-lg">
