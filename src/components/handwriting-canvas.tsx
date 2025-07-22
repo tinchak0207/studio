@@ -89,9 +89,9 @@ const HandwritingCanvas = forwardRef<CanvasHandle, HandwritingCanvasProps>(({ on
     return null;
   };
 
-  const startDrawing = (e: MouseEvent | TouchEvent) => {
+  const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
     e.preventDefault();
-    const coords = getCoords(e);
+    const coords = getCoords(e.nativeEvent);
     if (!coords) return;
     const context = getCanvasContext();
     if (!context) return;
@@ -101,10 +101,10 @@ const HandwritingCanvas = forwardRef<CanvasHandle, HandwritingCanvasProps>(({ on
     setIsDrawing(true);
   };
 
-  const draw = (e: MouseEvent | TouchEvent) => {
+  const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
     if (!isDrawing) return;
     e.preventDefault();
-    const coords = getCoords(e);
+    const coords = getCoords(e.nativeEvent);
     if (!coords) return;
     const context = getCanvasContext();
     if (!context) return;
