@@ -1,15 +1,25 @@
 'use client';
 
-import { useRef, useState, useTransition } from 'react';
+import { useRef, useState, useTransition, useEffect } from 'react';
 import Image from 'next/image';
 import { analyzeHandwriting } from '@/ai/flows/analyze-handwriting';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
 import { Loader2, Sparkles, Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import HandwritingCanvas, { type CanvasHandle } from './handwriting-canvas';
 import type { Analysis } from '@/lib/types';
+
+const analysisSteps = [
+  { progress: 15, message: 'Manus AI 正在初始化分析引擎...' },
+  { progress: 30, message: '正在掃描筆劃結構...' },
+  { progress: 55, message: '正在評估筆壓和傾斜度...' },
+  { progress: 75, message: '正在分析字體風格和佈局...' },
+  { progress: 90, message: '正在整合分析數據...' },
+  { progress: 100, message: '分析完成，正在生成報告...' },
+];
 
 export default function HandwritingAnalysis() {
   const canvasRef = useRef<CanvasHandle>(null);
@@ -19,6 +29,23 @@ export default function HandwritingAnalysis() {
   const { toast } = useToast();
   const [savedAnalyses, setSavedAnalyses] = useLocalStorage<Analysis[]>('chiwrite-analyses', []);
   const [isCanvasDirty, setIsCanvasDirty] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [progressMessage, setProgressMessage] = useState('');
+
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (isPending && progress < 100) {
+      const currentStep = analysisSteps.find(step => progress < step.progress);
+      if (currentStep) {
+        setProgressMessage(currentStep.message);
+      }
+      timer = setTimeout(() => {
+        setProgress(prev => Math.min(prev + 1, 100)); 
+      }, 70); // 70ms * 100 steps = 7 seconds
+    }
+    return () => clearTimeout(timer);
+  }, [isPending, progress]);
+
 
   const handleAnalysis = () => {
     const canvasHandle = canvasRef.current;
@@ -30,14 +57,22 @@ export default function HandwritingAnalysis() {
       });
       return;
     }
-
+    
     setAnalysisResult(null);
+    setProgress(0);
+    setProgressMessage('');
     const chineseCharacterDataUri = canvasHandle.getDataUrl();
     setLastAnalysisImage(chineseCharacterDataUri);
 
     startTransition(async () => {
       try {
-        const result = await analyzeHandwriting({ chineseCharacterDataUri });
+        const resultPromise = analyzeHandwriting({ chineseCharacterDataUri });
+        
+        // Let the fake progress run for its full duration for a better feel
+        await new Promise(resolve => setTimeout(resolve, 7000));
+        
+        const result = await resultPromise;
+
         if (result.characterTraits) {
           setAnalysisResult(result.characterTraits);
         } else {
@@ -50,6 +85,8 @@ export default function HandwritingAnalysis() {
           description: '無法分析筆跡，請重試。',
           variant: 'destructive',
         });
+      } finally {
+        setProgress(0); // Reset progress after completion or error
       }
     });
   };
@@ -91,17 +128,15 @@ export default function HandwritingAnalysis() {
           )}
         </Button>
       </div>
-
+      
       {isPending && (
-         <Card className={`${cardBaseClasses} w-full animate-pulse`}>
+         <Card className={`${cardBaseClasses} w-full`}>
             <CardHeader>
-              <div className="h-8 w-1/3 rounded bg-muted"></div>
-              <div className="h-4 w-1/2 rounded bg-muted mt-2"></div>
+              <CardTitle className="text-lg font-semibold text-foreground">Manus AI 正在分析</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="h-4 w-full rounded bg-muted"></div>
-              <div className="h-4 w-full rounded bg-muted"></div>
-              <div className="h-4 w-4/5 rounded bg-muted"></div>
+            <CardContent className="space-y-3 text-center">
+               <Progress value={progress} className="w-full" />
+               <p className="text-sm text-muted-foreground h-5">{progressMessage}</p>
             </CardContent>
           </Card>
       )}
