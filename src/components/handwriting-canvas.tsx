@@ -138,14 +138,14 @@ const HandwritingCanvas = forwardRef<CanvasHandle, HandwritingCanvasProps>(({ on
         className="absolute top-0 left-0 w-full h-full rounded-md"
       />
       <div className="absolute top-2 right-2 flex flex-col gap-2">
-        <Button size="icon" variant="outline" onClick={internalClearCanvas} disabled={!isDirty} aria-label="Clear canvas">
+        <Button size="icon" variant="outline" onClick={internalClearCanvas} disabled={!isDirty} aria-label="清空画布">
           <Eraser className="h-5 w-5" />
         </Button>
       </div>
        {!isDirty && <div className="absolute inset-0 flex items-center justify-center text-muted-foreground pointer-events-none">
         <div className="flex items-center gap-2 bg-background/80 px-4 py-2 rounded-full">
             <Pen className="h-5 w-5" />
-            <p className="font-body">Draw a Chinese character here</p>
+            <p className="font-body">在此处写一个汉字</p>
         </div>
       </div>}
     </div>

@@ -23,14 +23,14 @@ export default function SavedAnalyses() {
   return (
     <>
       <SheetHeader className="mb-4">
-        <SheetTitle className="font-headline text-2xl">Saved Analyses</SheetTitle>
+        <SheetTitle className="font-headline text-2xl">已保存的分析</SheetTitle>
         <SheetDescription className="font-body">
-          Here are your saved handwriting analyses.
+          这是您保存的笔迹分析。
         </SheetDescription>
       </SheetHeader>
       {savedAnalyses.length > 0 && (
          <Button variant="destructive" size="sm" onClick={clearAllAnalyses} className="mb-4 w-full">
-            <Trash2 className="mr-2 h-4 w-4" /> Clear All
+            <Trash2 className="mr-2 h-4 w-4" /> 全部清除
         </Button>
       )}
       <ScrollArea className="h-[calc(100vh-10rem)] pr-4">
@@ -42,7 +42,7 @@ export default function SavedAnalyses() {
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-white border">
                     <Image
                       src={analysis.imageDataUrl}
-                      alt="Handwritten character"
+                      alt="手写汉字"
                       fill
                       className="object-contain p-2"
                       data-ai-hint="handwriting character"
@@ -56,16 +56,16 @@ export default function SavedAnalyses() {
                    <span>{new Date(analysis.timestamp).toLocaleString()}</span>
                    <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive h-8 w-8" onClick={() => deleteAnalysis(analysis.id)}>
                         <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Delete analysis</span>
+                        <span className="sr-only">删除分析</span>
                    </Button>
                 </CardFooter>
               </Card>
             ))
           ) : (
             <div className="flex flex-col items-center justify-center text-center py-16">
-              <p className="font-headline text-lg text-muted-foreground">No Saved Analyses</p>
+              <p className="font-headline text-lg text-muted-foreground">没有已保存的分析</p>
               <p className="font-body text-sm text-muted-foreground mt-2">
-                Your saved analyses will appear here.
+                您保存的分析将显示在此处。
               </p>
             </div>
           )}

@@ -9,13 +9,13 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm md:px-6">
       <h1 className="font-headline text-2xl font-bold md:text-3xl">
-        <span className="text-primary">ChiWrite</span> Insights
+        <span className="text-primary">字迹</span>洞察
       </h1>
       <Sheet>
         <SheetTrigger asChild>
           <Button variant="outline" size="icon">
             <BookMarked className="h-5 w-5" />
-            <span className="sr-only">View Saved Analyses</span>
+            <span className="sr-only">查看已保存的分析</span>
           </Button>
         </SheetTrigger>
         <SheetContent>

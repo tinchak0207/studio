@@ -24,8 +24,8 @@ export default function HandwritingAnalysis() {
     const canvasHandle = canvasRef.current;
     if (!canvasHandle || !isCanvasDirty) {
       toast({
-        title: 'Empty Canvas',
-        description: 'Please write a character before analyzing.',
+        title: '画布为空',
+        description: '请先写一个字再进行分析。',
         variant: 'destructive',
       });
       return;
@@ -41,13 +41,13 @@ export default function HandwritingAnalysis() {
         if (result.characterTraits) {
           setAnalysisResult(result.characterTraits);
         } else {
-          throw new Error('Analysis did not return traits.');
+          throw new Error('分析未返回特征。');
         }
       } catch (error) {
         console.error(error);
         toast({
-          title: 'Analysis Failed',
-          description: 'Could not analyze handwriting. Please try again.',
+          title: '分析失败',
+          description: '无法分析笔迹，请重试。',
           variant: 'destructive',
         });
       }
@@ -65,8 +65,8 @@ export default function HandwritingAnalysis() {
     };
     setSavedAnalyses([newAnalysis, ...savedAnalyses]);
     toast({
-      title: 'Analysis Saved',
-      description: 'Your handwriting analysis has been saved.',
+      title: '分析已保存',
+      description: '您的笔迹分析已保存。',
     });
   };
 
@@ -79,12 +79,12 @@ export default function HandwritingAnalysis() {
           {isPending ? (
             <>
               <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-              Analyzing...
+              分析中...
             </>
           ) : (
             <>
               <Sparkles className="mr-2 h-5 w-5" />
-              Analyze Handwriting
+              分析笔迹
             </>
           )}
         </Button>
@@ -108,14 +108,14 @@ export default function HandwritingAnalysis() {
         <Card className="w-full animate-in fade-in-50 duration-500">
           <CardHeader>
             <CardTitle className="font-headline text-2xl text-primary flex items-center justify-between">
-              Your ChiWrite Insight
+              你的字迹洞察
               <Button onClick={saveAnalysis} variant="ghost" size="icon">
                 <Save className="h-5 w-5 text-accent" />
-                <span className="sr-only">Save Analysis</span>
+                <span className="sr-only">保存分析</span>
               </Button>
             </CardTitle>
             <CardDescription className="font-body italic text-accent-foreground">
-              An AI-powered interpretation of your character.
+              AI 驱动的性格解读。
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -123,7 +123,7 @@ export default function HandwritingAnalysis() {
               <div className="relative aspect-[4/3] w-full max-w-[200px] mx-auto mb-4 overflow-hidden rounded-md bg-white border shadow-sm">
                 <Image
                   src={lastAnalysisImage}
-                  alt="Your analyzed handwriting"
+                  alt="你分析过的笔迹"
                   fill
                   className="object-contain p-2"
                   data-ai-hint="handwriting character"
