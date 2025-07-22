@@ -111,7 +111,11 @@ export default function HandwritingAnalysis() {
     if (!resultImageRef.current) {
       throw new Error("Result image ref is not available");
     }
-    const dataUrl = await toPng(resultImageRef.current, { cacheBust: true, pixelRatio: 2 });
+    
+    // Fetch and embed the font CSS
+    const fontCSS = await fetch('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&display=swap').then(res => res.text());
+
+    const dataUrl = await toPng(resultImageRef.current, { cacheBust: true, pixelRatio: 2, fontEmbedCSS: fontCSS });
     setShareableImageDataUrl(dataUrl);
     const blob = await (await fetch(dataUrl)).blob();
     return new File([blob], '字跡洞察.png', { type: blob.type });
