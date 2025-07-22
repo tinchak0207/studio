@@ -111,45 +111,58 @@ export default function HandwritingAnalysis() {
     });
   };
 
+  const generateShareFile = async (): Promise<File> => {
+    if (!resultImageRef.current) {
+      throw new Error("Result image ref is not available");
+    }
+    const dataUrl = await toPng(resultImageRef.current, { 
+      cacheBust: true, 
+      pixelRatio: 2,
+      fetchRequest: (input: RequestInfo | URL, init?: RequestInit | undefined) => {
+        return fetch(input, { ...init, cache: 'force-cache'});
+      }
+    });
+    const blob = await (await fetch(dataUrl)).blob();
+    return new File([blob], '字跡洞察.png', { type: blob.type });
+  }
+
   const handleShare = async () => {
     if (!resultImageRef.current) return;
     
     setIsSharing(true);
     try {
-      const dataUrl = await toPng(resultImageRef.current, { 
-        cacheBust: true, 
-        pixelRatio: 2,
-        // The library has issues with cross-origin fonts, so we provide our own fetch
-        fetchRequest: (input: RequestInfo | URL, init?: RequestInit | undefined) => {
-            return fetch(input, { ...init, cache: 'force-cache'});
-        }
-       });
-      const blob = await (await fetch(dataUrl)).blob();
-      const file = new File([blob], '字跡洞察.png', { type: blob.type });
+      const shareData = {
+        title: '我的字跡洞察',
+        text: '看看AI對我寫的字的性格分析！ #字跡洞察',
+        files: [await generateShareFile()],
+      };
 
-      if (navigator.share) {
-        await navigator.share({
-          title: '我的字跡洞察',
-          text: '看看AI對我寫的字的性格分析！ #字跡洞察',
-          files: [file],
-        });
+      if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+        await navigator.share(shareData);
       } else {
+        // Fallback for browsers that don't support sharing or can't share the file
+        const file = shareData.files[0];
         const a = document.createElement('a');
-        a.href = dataUrl;
+        a.href = URL.createObjectURL(file);
         a.download = '字跡洞察.png';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
         toast({
           title: '圖片已下載',
           description: '您的瀏覽器不支持直接分享，圖片已為您下載，快去分享吧！',
         });
       }
     } catch (error) {
+      // Don't show error if user cancels the share dialog
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        return;
+      }
       console.error('分享失敗:', error);
       toast({
         title: '分享失敗',
-        description: '無法生成分享圖片，請重試。',
+        description: '無法生成或分享圖片，請重試。',
         variant: 'destructive',
       });
     } finally {
