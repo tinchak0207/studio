@@ -29,7 +29,7 @@ const HandwritingCanvas = forwardRef<CanvasHandle, HandwritingCanvasProps>(({ on
     const context = getCanvasContext();
     if (canvas && context) {
       context.clearRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = 'rgba(255, 255, 255, 0.6)';
+      context.fillStyle = '#FFFFFF'; // Solid white like iOS views
       context.fillRect(0, 0, canvas.width, canvas.height);
       setIsDirty(false);
       onDrawStateChange(false);
@@ -53,16 +53,16 @@ const HandwritingCanvas = forwardRef<CanvasHandle, HandwritingCanvasProps>(({ on
         const parent = canvas.parentElement;
         if(parent) {
             const { width } = parent.getBoundingClientRect();
-            const effectiveWidth = Math.min(width, 512);
+            const effectiveWidth = width; // Use full width of parent
             canvas.width = effectiveWidth;
-            canvas.height = effectiveWidth * 0.75;
+            canvas.height = effectiveWidth * 0.65; // Adjust aspect ratio for iOS feel
         }
         const context = getCanvasContext();
         if (context) {
             context.lineCap = 'round';
             context.strokeStyle = '#0c0a09';
-            context.lineWidth = Math.max(4, canvas.width / 100);
-            context.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            context.lineWidth = Math.max(3, canvas.width / 120);
+            context.fillStyle = '#FFFFFF';
             context.fillRect(0, 0, canvas.width, canvas.height);
         }
     }
@@ -125,7 +125,7 @@ const HandwritingCanvas = forwardRef<CanvasHandle, HandwritingCanvasProps>(({ on
   };
   
   return (
-    <div className="relative w-full max-w-lg mx-auto rounded-2xl shadow-lg border border-white/30 bg-white/50 backdrop-blur-xl touch-none aspect-[4/3]">
+    <div className="relative w-full mx-auto touch-none bg-card shadow-sm rounded-lg border">
       <canvas
         ref={canvasRef}
         onMouseDown={startDrawing}
@@ -135,15 +135,15 @@ const HandwritingCanvas = forwardRef<CanvasHandle, HandwritingCanvasProps>(({ on
         onTouchStart={startDrawing}
         onTouchMove={draw}
         onTouchEnd={stopDrawing}
-        className="absolute top-0 left-0 w-full h-full rounded-2xl"
+        className="w-full h-full rounded-lg"
       />
       <div className="absolute top-2 right-2 flex flex-col gap-2">
-        <Button size="icon" variant="ghost" className="text-foreground/60 hover:text-foreground hover:bg-black/10 rounded-full" onClick={internalClearCanvas} disabled={!isDirty} aria-label="清空畫布">
+        <Button size="icon" variant="ghost" className="text-muted-foreground hover:text-primary hover:bg-primary/10 rounded-full" onClick={internalClearCanvas} disabled={!isDirty} aria-label="清空畫布">
           <Eraser className="h-5 w-5" />
         </Button>
       </div>
-       {!isDirty && <div className="absolute inset-0 flex items-center justify-center text-foreground/50 pointer-events-none">
-        <div className="flex items-center gap-2 bg-white/30 backdrop-blur-sm px-4 py-2 rounded-full">
+       {!isDirty && <div className="absolute inset-0 flex items-center justify-center text-muted-foreground pointer-events-none">
+        <div className="flex items-center gap-2">
             <Pen className="h-5 w-5" />
             <p className="font-body">在此處寫一個漢字</p>
         </div>

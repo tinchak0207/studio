@@ -70,14 +70,14 @@ export default function HandwritingAnalysis() {
     });
   };
 
-  const cardBaseClasses = "bg-white/50 backdrop-blur-xl border border-white/30 rounded-2xl shadow-lg";
+  const cardBaseClasses = "bg-card shadow-sm";
 
   return (
-    <div className="w-full max-w-lg space-y-6">
+    <div className="w-full max-w-lg space-y-4">
       <HandwritingCanvas ref={canvasRef} onDrawStateChange={setIsCanvasDirty} />
 
-      <div className="flex justify-center">
-        <Button onClick={handleAnalysis} disabled={isPending || !isCanvasDirty} size="lg" className="font-headline text-lg bg-primary hover:bg-primary/90 text-primary-foreground border border-black/10 shadow-lg rounded-full">
+      <div className="px-4">
+        <Button onClick={handleAnalysis} disabled={isPending || !isCanvasDirty} size="lg" className="w-full text-lg rounded-lg">
           {isPending ? (
             <>
               <Loader2 className="mr-2 h-5 w-5 animate-spin" />
@@ -95,34 +95,36 @@ export default function HandwritingAnalysis() {
       {isPending && (
          <Card className={`${cardBaseClasses} w-full animate-pulse`}>
             <CardHeader>
-              <div className="h-8 w-1/3 rounded bg-black/10"></div>
-              <div className="h-4 w-1/2 rounded bg-black/10 mt-2"></div>
+              <div className="h-8 w-1/3 rounded bg-muted"></div>
+              <div className="h-4 w-1/2 rounded bg-muted mt-2"></div>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="h-4 w-full rounded bg-black/10"></div>
-              <div className="h-4 w-full rounded bg-black/10"></div>
-              <div className="h-4 w-4/5 rounded bg-black/10"></div>
+              <div className="h-4 w-full rounded bg-muted"></div>
+              <div className="h-4 w-full rounded bg-muted"></div>
+              <div className="h-4 w-4/5 rounded bg-muted"></div>
             </CardContent>
           </Card>
       )}
 
       {analysisResult && !isPending && (
         <Card className={`${cardBaseClasses} w-full animate-in fade-in-50 duration-500`}>
-          <CardHeader>
-            <CardTitle className="font-headline text-2xl text-foreground flex items-center justify-between">
-              你的字跡洞察
-              <Button onClick={saveAnalysis} variant="ghost" size="icon" className="text-foreground/60 hover:text-foreground hover:bg-black/10 rounded-full">
-                <Save className="h-5 w-5" />
-                <span className="sr-only">儲存分析</span>
-              </Button>
-            </CardTitle>
-            <CardDescription className="font-body italic text-muted-foreground">
-              AI 驅動的性格解讀。
-            </CardDescription>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle className="text-xl font-semibold text-foreground">
+                你的字跡洞察
+              </CardTitle>
+              <CardDescription className="text-muted-foreground">
+                AI 驅動的性格解讀
+              </CardDescription>
+            </div>
+            <Button onClick={saveAnalysis} variant="ghost" size="icon" className="text-primary hover:bg-primary/10 rounded-full">
+              <Save className="h-5 w-5" />
+              <span className="sr-only">儲存分析</span>
+            </Button>
           </CardHeader>
           <CardContent>
             {lastAnalysisImage && (
-              <div className="relative aspect-[4/3] w-full max-w-[200px] mx-auto mb-4 overflow-hidden rounded-lg bg-white/60 border border-white/30 shadow-inner">
+              <div className="relative aspect-square w-full max-w-[200px] mx-auto mb-4 overflow-hidden rounded-lg bg-gray-100 border">
                 <Image
                   src={lastAnalysisImage}
                   alt="您分析過的筆跡"
@@ -132,7 +134,7 @@ export default function HandwritingAnalysis() {
                 />
               </div>
             )}
-            <p className="font-body text-base leading-relaxed whitespace-pre-wrap text-foreground/90">{analysisResult}</p>
+            <p className="font-body text-base leading-relaxed whitespace-pre-wrap text-foreground/90" style={{ fontFamily: "'Noto Serif TC', serif" }}>{analysisResult}</p>
           </CardContent>
         </Card>
       )}

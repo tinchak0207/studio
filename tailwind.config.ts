@@ -10,8 +10,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Noto Serif TC', 'Alegreya', 'serif'],
-        headline: ['Belleza', 'sans-serif'],
+        sans: ['var(--font-sans)', 'Noto Serif TC', 'sans-serif'],
+        body: ['Noto Serif TC', 'serif'],
         code: ['monospace'],
       },
       colors: {
