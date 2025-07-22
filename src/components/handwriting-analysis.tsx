@@ -6,11 +6,13 @@ import { analyzeHandwriting } from '@/ai/flows/analyze-handwriting';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Loader2, Sparkles, Save } from 'lucide-react';
+import { Loader2, Sparkles, Save, Share2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import HandwritingCanvas, { type CanvasHandle } from './handwriting-canvas';
 import type { Analysis } from '@/lib/types';
+import { toPng } from 'html-to-image';
+import ResultImage from './result-image';
 
 const analysisSteps = [
   { progress: 15, message: 'Gemini 2.0 正在初始化分析引擎...' },
@@ -23,9 +25,11 @@ const analysisSteps = [
 
 export default function HandwritingAnalysis() {
   const canvasRef = useRef<CanvasHandle>(null);
+  const resultImageRef = useRef<HTMLDivElement>(null);
   const [analysisResult, setAnalysisResult] = useState<string | null>(null);
   const [lastAnalysisImage, setLastAnalysisImage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [isSharing, setIsSharing] = useState(false);
   const { toast } = useToast();
   const [savedAnalyses, setSavedAnalyses] = useLocalStorage<Analysis[]>('chiwrite-analyses', []);
   const [isCanvasDirty, setIsCanvasDirty] = useState(false);
@@ -107,10 +111,56 @@ export default function HandwritingAnalysis() {
     });
   };
 
+  const handleShare = async () => {
+    if (!resultImageRef.current) return;
+    
+    setIsSharing(true);
+    try {
+      const dataUrl = await toPng(resultImageRef.current, { cacheBust: true, pixelRatio: 2 });
+      const blob = await (await fetch(dataUrl)).blob();
+      const file = new File([blob], '字跡洞察.png', { type: blob.type });
+
+      if (navigator.share) {
+        await navigator.share({
+          title: '我的字跡洞察',
+          text: '看看AI對我寫的字的性格分析！ #字跡洞察',
+          files: [file],
+        });
+      } else {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = '字跡洞察.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        toast({
+          title: '圖片已下載',
+          description: '您的瀏覽器不支持直接分享，圖片已為您下載，快去分享吧！',
+        });
+      }
+    } catch (error) {
+      console.error('分享失敗:', error);
+      toast({
+        title: '分享失敗',
+        description: '無法生成分享圖片，請重試。',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
   const cardBaseClasses = "bg-card shadow-sm";
 
   return (
     <div className="w-full max-w-lg space-y-4">
+      {/* Hidden component for generating share image */}
+      {analysisResult && lastAnalysisImage && (
+        <div className="fixed -z-10 -top-[9999px] -left-[9999px]">
+          <ResultImage ref={resultImageRef} imageDataUrl={lastAnalysisImage} traits={analysisResult} />
+        </div>
+      )}
+
       <HandwritingCanvas ref={canvasRef} onDrawStateChange={setIsCanvasDirty} />
 
       <div className="px-4">
@@ -152,10 +202,16 @@ export default function HandwritingAnalysis() {
                 AI 驅動的性格解讀
               </CardDescription>
             </div>
-            <Button onClick={saveAnalysis} variant="ghost" size="icon" className="text-primary hover:bg-primary/10 rounded-full">
-              <Save className="h-5 w-5" />
-              <span className="sr-only">儲存分析</span>
-            </Button>
+            <div className="flex items-center gap-1">
+              <Button onClick={saveAnalysis} variant="ghost" size="icon" className="text-primary hover:bg-primary/10 rounded-full">
+                <Save className="h-5 w-5" />
+                <span className="sr-only">儲存分析</span>
+              </Button>
+              <Button onClick={handleShare} disabled={isSharing} variant="ghost" size="icon" className="text-primary hover:bg-primary/10 rounded-full">
+                {isSharing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Share2 className="h-5 w-5" />}
+                <span className="sr-only">分享</span>
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             {lastAnalysisImage && (
