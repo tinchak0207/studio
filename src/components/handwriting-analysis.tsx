@@ -4,7 +4,7 @@ import { useRef, useState, useTransition, useEffect } from 'react';
 import Image from 'next/image';
 import { analyzeHandwriting } from '@/ai/flows/analyze-handwriting';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Loader2, Sparkles, Share2, Download } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
