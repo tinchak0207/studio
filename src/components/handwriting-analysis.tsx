@@ -13,7 +13,7 @@ import HandwritingCanvas, { type CanvasHandle } from './handwriting-canvas';
 import type { Analysis } from '@/lib/types';
 
 const analysisSteps = [
-  { progress: 15, message: 'Manus AI 正在初始化分析引擎...' },
+  { progress: 15, message: 'Gemini 2.0 正在初始化分析引擎...' },
   { progress: 30, message: '正在掃描筆劃結構...' },
   { progress: 55, message: '正在評估筆壓和傾斜度...' },
   { progress: 75, message: '正在分析字體風格和佈局...' },
@@ -132,7 +132,7 @@ export default function HandwritingAnalysis() {
       {isPending && (
          <Card className={`${cardBaseClasses} w-full`}>
             <CardHeader>
-              <CardTitle className="text-lg font-semibold text-foreground">Manus AI 正在分析</CardTitle>
+              <CardTitle className="text-lg font-semibold text-foreground">Gemini 2.0 正在分析</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-center">
                <Progress value={progress} className="w-full" />
