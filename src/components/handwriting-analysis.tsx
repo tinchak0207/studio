@@ -6,7 +6,7 @@ import { analyzeHandwriting } from '@/ai/flows/analyze-handwriting';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Loader2, Sparkles, Share2, Download } from 'lucide-react';
+import { Loader2, Sparkles, Share2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import HandwritingCanvas, { type CanvasHandle } from './handwriting-canvas';
@@ -111,13 +111,7 @@ export default function HandwritingAnalysis() {
     if (!resultImageRef.current) {
       throw new Error("Result image ref is not available");
     }
-    const dataUrl = await toPng(resultImageRef.current, {
-      cacheBust: true,
-      pixelRatio: 2,
-      fetchRequest: (input: RequestInfo | URL, init?: RequestInit | undefined) => {
-        return fetch(input, { ...init, cache: 'force-cache' });
-      }
-    });
+    const dataUrl = await toPng(resultImageRef.current, { cacheBust: true, pixelRatio: 2 });
     setShareableImageDataUrl(dataUrl);
     const blob = await (await fetch(dataUrl)).blob();
     return new File([blob], '字跡洞察.png', { type: blob.type });
