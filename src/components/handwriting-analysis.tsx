@@ -116,7 +116,14 @@ export default function HandwritingAnalysis() {
     
     setIsSharing(true);
     try {
-      const dataUrl = await toPng(resultImageRef.current, { cacheBust: true, pixelRatio: 2 });
+      const dataUrl = await toPng(resultImageRef.current, { 
+        cacheBust: true, 
+        pixelRatio: 2,
+        // The library has issues with cross-origin fonts, so we provide our own fetch
+        fetchRequest: (input: RequestInfo | URL, init?: RequestInit | undefined) => {
+            return fetch(input, { ...init, cache: 'force-cache'});
+        }
+       });
       const blob = await (await fetch(dataUrl)).blob();
       const file = new File([blob], '字跡洞察.png', { type: blob.type });
 
