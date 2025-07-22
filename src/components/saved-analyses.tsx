@@ -20,12 +20,14 @@ export default function SavedAnalyses() {
     setSavedAnalyses([]);
   };
 
+  const cardBaseClasses = "bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl shadow-lg";
+
   return (
     <>
       <SheetHeader className="mb-4">
-        <SheetTitle className="font-headline text-2xl">已保存的分析</SheetTitle>
-        <SheetDescription className="font-body">
-          这是您保存的笔迹分析。
+        <SheetTitle className="font-headline text-2xl text-primary">已儲存的分析</SheetTitle>
+        <SheetDescription className="font-body text-white/70">
+          這是您儲存的筆跡分析。
         </SheetDescription>
       </SheetHeader>
       {savedAnalyses.length > 0 && (
@@ -33,16 +35,16 @@ export default function SavedAnalyses() {
             <Trash2 className="mr-2 h-4 w-4" /> 全部清除
         </Button>
       )}
-      <ScrollArea className="h-[calc(100vh-10rem)] pr-4">
+      <ScrollArea className="h-[calc(100vh-10rem)] pr-4 -mr-6">
         <div className="space-y-4">
           {savedAnalyses.length > 0 ? (
             savedAnalyses.map((analysis) => (
-              <Card key={analysis.id}>
+              <Card key={analysis.id} className={cardBaseClasses}>
                 <CardHeader>
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-white border">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-white/80 border border-white/30">
                     <Image
                       src={analysis.imageDataUrl}
-                      alt="手写汉字"
+                      alt="手寫漢字"
                       fill
                       className="object-contain p-2"
                       data-ai-hint="handwriting character"
@@ -50,22 +52,22 @@ export default function SavedAnalyses() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <p className="font-body text-sm leading-relaxed whitespace-pre-wrap">{analysis.traits}</p>
+                  <p className="font-body text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">{analysis.traits}</p>
                 </CardContent>
                 <CardFooter className="flex justify-between items-center text-xs text-muted-foreground">
                    <span>{new Date(analysis.timestamp).toLocaleString()}</span>
-                   <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive h-8 w-8" onClick={() => deleteAnalysis(analysis.id)}>
+                   <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive h-8 w-8 hover:bg-destructive/10" onClick={() => deleteAnalysis(analysis.id)}>
                         <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">删除分析</span>
+                        <span className="sr-only">刪除分析</span>
                    </Button>
                 </CardFooter>
               </Card>
             ))
           ) : (
             <div className="flex flex-col items-center justify-center text-center py-16">
-              <p className="font-headline text-lg text-muted-foreground">没有已保存的分析</p>
+              <p className="font-headline text-lg text-muted-foreground">沒有已儲存的分析</p>
               <p className="font-body text-sm text-muted-foreground mt-2">
-                您保存的分析将显示在此处。
+                您儲存的分析將顯示在此處。
               </p>
             </div>
           )}
