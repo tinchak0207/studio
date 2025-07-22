@@ -20,18 +20,18 @@ export default function SavedAnalyses() {
     setSavedAnalyses([]);
   };
 
-  const cardBaseClasses = "bg-white/10 backdrop-blur-lg border border-white/20 rounded-xl shadow-lg";
+  const cardBaseClasses = "bg-white/60 backdrop-blur-lg border border-white/30 rounded-2xl shadow-md";
 
   return (
     <>
       <SheetHeader className="mb-4">
         <SheetTitle className="font-headline text-2xl text-primary">已儲存的分析</SheetTitle>
-        <SheetDescription className="font-body text-white/70">
+        <SheetDescription className="font-body text-muted-foreground">
           這是您儲存的筆跡分析。
         </SheetDescription>
       </SheetHeader>
       {savedAnalyses.length > 0 && (
-         <Button variant="destructive" size="sm" onClick={clearAllAnalyses} className="mb-4 w-full">
+         <Button variant="destructive" size="sm" onClick={clearAllAnalyses} className="mb-4 w-full rounded-full">
             <Trash2 className="mr-2 h-4 w-4" /> 全部清除
         </Button>
       )}
@@ -41,7 +41,7 @@ export default function SavedAnalyses() {
             savedAnalyses.map((analysis) => (
               <Card key={analysis.id} className={cardBaseClasses}>
                 <CardHeader>
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-md bg-white/80 border border-white/30">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-white/70 border border-white/30">
                     <Image
                       src={analysis.imageDataUrl}
                       alt="手寫漢字"
@@ -56,7 +56,7 @@ export default function SavedAnalyses() {
                 </CardContent>
                 <CardFooter className="flex justify-between items-center text-xs text-muted-foreground">
                    <span>{new Date(analysis.timestamp).toLocaleString()}</span>
-                   <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive h-8 w-8 hover:bg-destructive/10" onClick={() => deleteAnalysis(analysis.id)}>
+                   <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive h-8 w-8 hover:bg-destructive/10 rounded-full" onClick={() => deleteAnalysis(analysis.id)}>
                         <Trash2 className="h-4 w-4" />
                         <span className="sr-only">刪除分析</span>
                    </Button>

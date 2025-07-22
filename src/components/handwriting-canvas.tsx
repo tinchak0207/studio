@@ -29,7 +29,7 @@ const HandwritingCanvas = forwardRef<CanvasHandle, HandwritingCanvasProps>(({ on
     const context = getCanvasContext();
     if (canvas && context) {
       context.clearRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      context.fillStyle = 'rgba(255, 255, 255, 0.6)';
       context.fillRect(0, 0, canvas.width, canvas.height);
       setIsDirty(false);
       onDrawStateChange(false);
@@ -62,7 +62,7 @@ const HandwritingCanvas = forwardRef<CanvasHandle, HandwritingCanvasProps>(({ on
             context.lineCap = 'round';
             context.strokeStyle = '#0c0a09';
             context.lineWidth = Math.max(4, canvas.width / 100);
-            context.fillStyle = 'rgba(255, 255, 255, 0.8)';
+            context.fillStyle = 'rgba(255, 255, 255, 0.6)';
             context.fillRect(0, 0, canvas.width, canvas.height);
         }
     }
@@ -125,7 +125,7 @@ const HandwritingCanvas = forwardRef<CanvasHandle, HandwritingCanvasProps>(({ on
   };
   
   return (
-    <div className="relative w-full max-w-lg mx-auto rounded-xl shadow-lg border border-white/20 bg-white/10 backdrop-blur-md touch-none aspect-[4/3]">
+    <div className="relative w-full max-w-lg mx-auto rounded-2xl shadow-lg border border-white/30 bg-white/50 backdrop-blur-xl touch-none aspect-[4/3]">
       <canvas
         ref={canvasRef}
         onMouseDown={startDrawing}
@@ -135,15 +135,15 @@ const HandwritingCanvas = forwardRef<CanvasHandle, HandwritingCanvasProps>(({ on
         onTouchStart={startDrawing}
         onTouchMove={draw}
         onTouchEnd={stopDrawing}
-        className="absolute top-0 left-0 w-full h-full rounded-xl"
+        className="absolute top-0 left-0 w-full h-full rounded-2xl"
       />
       <div className="absolute top-2 right-2 flex flex-col gap-2">
-        <Button size="icon" variant="ghost" className="text-white/80 hover:text-white hover:bg-white/20" onClick={internalClearCanvas} disabled={!isDirty} aria-label="清空畫布">
+        <Button size="icon" variant="ghost" className="text-foreground/60 hover:text-foreground hover:bg-black/10 rounded-full" onClick={internalClearCanvas} disabled={!isDirty} aria-label="清空畫布">
           <Eraser className="h-5 w-5" />
         </Button>
       </div>
-       {!isDirty && <div className="absolute inset-0 flex items-center justify-center text-foreground/70 pointer-events-none">
-        <div className="flex items-center gap-2 bg-black/20 backdrop-blur-sm px-4 py-2 rounded-full">
+       {!isDirty && <div className="absolute inset-0 flex items-center justify-center text-foreground/50 pointer-events-none">
+        <div className="flex items-center gap-2 bg-white/30 backdrop-blur-sm px-4 py-2 rounded-full">
             <Pen className="h-5 w-5" />
             <p className="font-body">在此處寫一個漢字</p>
         </div>
